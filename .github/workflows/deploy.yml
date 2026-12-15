@@ -1,0 +1,28 @@
+# Sube el sitio al hosting (cPanel) por FTP cada vez que haces push a la rama main.
+name: Deploy a hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Subir por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_DIR }}      # normalmente public_html/
+          protocol: ftps                          # si falla la conexión, probar: ftp
+          security: loose                         # el certificado del servidor suele no coincidir con el nombre
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            _referencia/**
+            README.md
+            CLAUDE.md
